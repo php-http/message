@@ -185,6 +185,11 @@ final class CookieTest extends TestCase
         yield 'subdomain' => ['wWw.PhP-hTtP.oRg', true];
         yield 'ip address' => ['127.0.0.1', false];
         yield 'other domain' => ['httplug.io', false];
+        yield 'nested subdomain' => ['foo.bar.php-http.org', true];
+        yield 'other domain ending with hyphen and cookie domain' => ['attacker-php-http.org', false];
+        yield 'subdomain of other domain ending with hyphen and cookie domain' => ['my.attacker-php-http.org', false];
+        yield 'other domain ending with cookie domain' => ['attackerphp-http.org', false];
+        yield 'other domain ending with non-ascii character and cookie domain' => ['attackerüphp-http.org', false];
     }
 
     /**
@@ -194,6 +199,24 @@ final class CookieTest extends TestCase
     public function testMatchesDomain(string $domain, bool $expected): void
     {
         self::assertSame($expected, (new Cookie('name', 'value', null, 'php-http.org'))->matchDomain($domain));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function emptyDomainProvider(): iterable
+    {
+        yield 'empty string' => [''];
+        yield 'only a dot' => ['.'];
+    }
+
+    /**
+     * @dataProvider emptyDomainProvider
+     */
+    #[DataProvider('emptyDomainProvider')]
+    public function testEmptyDomainDoesNotMatchOtherDomains(string $cookieDomain): void
+    {
+        self::assertFalse((new Cookie('name', 'value', null, $cookieDomain))->matchDomain('php-http.org'));
     }
 
     public function testHasRootPathByDefault(): void

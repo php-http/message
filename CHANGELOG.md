@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 - Migrated the test suite from phpspec to PHPUnit.
+- Security: `Cookie::matchDomain()` only matches the cookie domain and its subdomains. Previously, a cookie for `example.com` also matched `attacker-example.com`.
 
 ## [1.16.2] - 2024-10-02
 
