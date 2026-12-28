@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
   value of `--data` starts with `@`.
 - Fixed `CurlCommandFormatter` for `GET` requests with a body: The command now specifies the method, because curl
   otherwise sends a `POST` request.
+- Fixed `SimpleFormatter` to not print the user info of the URI (`https://user:password@example.com`), to avoid passwords
+  in log files.
 
 ## [1.16.2] - 2024-10-02
 
