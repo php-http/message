@@ -66,6 +66,14 @@ final class CurlCommandFormatterTest extends TestCase
         self::assertSame("curl 'http://foo.com/bar' --request 'FOO; > BAR #'", (new CurlCommandFormatter())->formatRequest($request));
     }
 
+    public function testFormatsGetRequestWithBody(): void
+    {
+        $request = new Request('GET', 'http://foo.com/bar', [], 'body');
+
+        // curl would send a POST request without the explicit method
+        self::assertSame("curl 'http://foo.com/bar' --request 'GET' --data-raw 'body'", (new CurlCommandFormatter())->formatRequest($request));
+    }
+
     public function testFormatsHeadRequestWithHttp10(): void
     {
         $request = new Request('HEAD', 'http://foo.com/bar', [], null, '1.0');

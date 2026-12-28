@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 - Fixed `CurlCommandFormatter` to generate commands that are safe to paste into a shell: The request method is escaped,
   and the body is passed with `--data-raw` instead of `--data`, because curl uploads the content of a local file if the
   value of `--data` starts with `@`.
+- Fixed `CurlCommandFormatter` for `GET` requests with a body: The command now specifies the method, because curl
+  otherwise sends a `POST` request.
 
 ## [1.16.2] - 2024-10-02
 
