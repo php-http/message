@@ -9,7 +9,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 ## [Unreleased]
 
 - Migrated the test suite from phpspec to PHPUnit.
-- Security: `Cookie::matchDomain()` only matches the cookie domain and its subdomains. Previously, a cookie for `example.com` also matched `attacker-example.com`.
+- Security: `Cookie::matchDomain()` only matches the cookie domain and its subdomains. Previously, a cookie for
+  `example.com` also matched `attacker-example.com`.
+- Fixed `CurlCommandFormatter` to generate commands that are safe to paste into a shell: The request method is escaped,
+  and the body is passed with `--data-raw` instead of `--data`, because curl uploads the content of a local file if the
+  value of `--data` starts with `@`.
 
 ## [1.16.2] - 2024-10-02
 

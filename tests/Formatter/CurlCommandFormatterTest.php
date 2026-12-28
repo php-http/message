@@ -46,9 +46,24 @@ final class CurlCommandFormatterTest extends TestCase
         $request = $this->createRequestStub('POST', '2.0', [], $body);
 
         self::assertSame(
-            "curl 'http://foo.com/bar' --http2 --request POST --data 'body \" data test'\'' bar'",
+            "curl 'http://foo.com/bar' --http2 --request 'POST' --data-raw 'body \" data test'\'' bar'",
             (new CurlCommandFormatter())->formatRequest($request)
         );
+    }
+
+    public function testDoesNotReadFileForBodyStartingWithAt(): void
+    {
+        $request = new Request('POST', 'http://foo.com/bar', [], '@/etc/passwd');
+
+        // --data would upload the content of the file
+        self::assertStringEndsWith(" --data-raw '@/etc/passwd'", (new CurlCommandFormatter())->formatRequest($request));
+    }
+
+    public function testEscapesMethod(): void
+    {
+        $request = new Request('FOO; > BAR #', 'http://foo.com/bar');
+
+        self::assertSame("curl 'http://foo.com/bar' --request 'FOO; > BAR #'", (new CurlCommandFormatter())->formatRequest($request));
     }
 
     public function testFormatsHeadRequestWithHttp10(): void
@@ -83,7 +98,7 @@ final class CurlCommandFormatterTest extends TestCase
         $request = $this->createRequestStub('POST', '1.1', [], $body);
 
         self::assertSame(
-            "curl 'http://foo.com/bar' --request POST --data '[binary stream omitted]'",
+            "curl 'http://foo.com/bar' --request 'POST' --data-raw '[binary stream omitted]'",
             (new CurlCommandFormatter())->formatRequest($request)
         );
     }
@@ -99,7 +114,7 @@ final class CurlCommandFormatterTest extends TestCase
         $request = $this->createRequestStub('POST', '1.1', [], $body);
 
         self::assertSame(
-            "curl 'http://foo.com/bar' --request POST --data 'foo\nbar'",
+            "curl 'http://foo.com/bar' --request 'POST' --data-raw 'foo\nbar'",
             (new CurlCommandFormatter())->formatRequest($request)
         );
     }
@@ -115,7 +130,7 @@ final class CurlCommandFormatterTest extends TestCase
         $request = $this->createRequestStub('POST', '1.1', [], $body);
 
         self::assertSame(
-            "curl 'http://foo.com/bar' --request POST --data '[non-seekable stream omitted]'",
+            "curl 'http://foo.com/bar' --request 'POST' --data-raw '[non-seekable stream omitted]'",
             (new CurlCommandFormatter())->formatRequest($request)
         );
     }
@@ -131,7 +146,7 @@ final class CurlCommandFormatterTest extends TestCase
         $request = $this->createRequestStub('POST', '1.1', [], $body);
 
         self::assertSame(
-            "curl 'http://foo.com/bar' --request POST --data '[too long stream omitted]'",
+            "curl 'http://foo.com/bar' --request 'POST' --data-raw '[too long stream omitted]'",
             (new CurlCommandFormatter())->formatRequest($request)
         );
     }

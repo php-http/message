@@ -26,7 +26,7 @@ class CurlCommandFormatter implements Formatter
         if ('HEAD' === $method) {
             $command .= ' --head';
         } elseif ('GET' !== $method) {
-            $command .= ' --request '.$method;
+            $command .= ' --request '.escapeshellarg($method);
         }
 
         $command .= $this->getHeadersAsCommandOptions($request);
@@ -51,7 +51,8 @@ class CurlCommandFormatter implements Formatter
                 $escapedData = 'We couldn\'t not escape the data properly';
             }
 
-            $command .= sprintf(' --data %s', $escapedData);
+            // not --data, because that reads a file if the data starts with @
+            $command .= sprintf(' --data-raw %s', $escapedData);
         }
 
         return $command;
