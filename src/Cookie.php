@@ -292,8 +292,18 @@ final class Cookie
      */
     public function matchDomain($domain)
     {
-        // Domain is not set or exact match
-        if (!$this->hasDomain() || 0 === strcasecmp($domain, $this->domain)) {
+        // Domain is not set
+        if (!$this->hasDomain()) {
+            return true;
+        }
+
+        // An empty domain is invalid. Without this check, it would match every host that ends with a dot.
+        if ('' === $this->domain) {
+            return false;
+        }
+
+        // Exact match
+        if (0 === strcasecmp($domain, $this->domain)) {
             return true;
         }
 

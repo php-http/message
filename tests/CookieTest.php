@@ -202,21 +202,32 @@ final class CookieTest extends TestCase
     }
 
     /**
-     * @return iterable<string, array{string}>
+     * @return iterable<string, array{string, string}>
      */
     public static function emptyDomainProvider(): iterable
     {
-        yield 'empty string' => [''];
-        yield 'only a dot' => ['.'];
+        foreach (['empty string' => '', 'only a dot' => '.', 'only dots' => '...'] as $name => $cookieDomain) {
+            yield $name => [$cookieDomain, 'php-http.org'];
+            yield $name.', host with trailing dot' => [$cookieDomain, 'php-http.org.'];
+            yield $name.', ip address with trailing dot' => [$cookieDomain, '127.0.0.1.'];
+        }
     }
 
     /**
      * @dataProvider emptyDomainProvider
      */
     #[DataProvider('emptyDomainProvider')]
-    public function testEmptyDomainDoesNotMatchOtherDomains(string $cookieDomain): void
+    public function testEmptyDomainDoesNotMatchOtherDomains(string $cookieDomain, string $domain): void
     {
-        self::assertFalse((new Cookie('name', 'value', null, $cookieDomain))->matchDomain('php-http.org'));
+        self::assertFalse((new Cookie('name', 'value', null, $cookieDomain))->matchDomain($domain));
+    }
+
+    public function testNoDomainMatchesAllDomains(): void
+    {
+        $cookie = new Cookie('name', 'value');
+
+        self::assertTrue($cookie->matchDomain('php-http.org'));
+        self::assertTrue($cookie->matchDomain('php-http.org.'));
     }
 
     public function testHasRootPathByDefault(): void

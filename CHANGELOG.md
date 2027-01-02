@@ -6,6 +6,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/)
 and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.html).
 
+## [1.17.1] - 2027-01-02
+
+- Fixed `Cookie::matchDomain()` for cookies with an empty domain (`''` or only dots): In 1.17.0, they matched hosts
+  ending with a dot, with this fix they are never used. Cookies without a domain (`null`) still match every host.
+
 ## [1.17.0] - 2026-12-28
 
 - Migrated the test suite from phpspec to PHPUnit.
